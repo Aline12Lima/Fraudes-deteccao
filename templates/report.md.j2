@@ -1,0 +1,75 @@
+# Relatório de Detecção de Fraude
+
+**Dataset:** {{ dataset_path }}
+**Data de análise:** {{ data_analise }}
+**Modelo:** `{{ modelo }}`
+
+---
+
+## Resumo do Dataset
+
+| Métrica | Valor |
+|---------|-------|
+| Total de transações | {{ dados.total_transacoes | format_int }} |
+| Fraudes reais | {{ dados.fraudes | format_int }} |
+| Legítimas | {{ dados.legitimas | format_int }} |
+| Taxa de fraude | {{ dados.taxa_fraude_pct }}% |
+
+---
+
+## Resultado da Avaliação
+
+| Métrica | Valor |
+|---------|-------|
+| AUC-ROC | **{{ metricas.auc_roc }}** |
+| AUC-PR (Precision-Recall) | {{ metricas.auc_pr }} |
+| F1-Score | {{ metricas.f1 }} |
+| Threshold otimizado | {{ metricas.threshold_usado }} |
+| Precisão | {{ metricas.precisao }} |
+| Recall | {{ metricas.recall }} |
+
+### Matriz de Confusão
+
+|  | Previsto: Legítima | Previsto: Fraude |
+|--|-------------------|-----------------|
+| **Real: Legítima** | {{ metricas.verdadeiros_negativos | format_int }} (TN) | {{ metricas.falsos_positivos | format_int }} (FP) |
+| **Real: Fraude** | {{ metricas.falsos_negativos | format_int }} (FN) | {{ metricas.verdadeiros_positivos | format_int }} (TP) |
+
+### Custo do Negócio
+
+> **custo_fn** = soma do Amount das fraudes não detectadas (dinheiro real que escapou).
+> **custo_fp** = FP × € {{ metricas.custo_operacional_fp }} por revisão indevida.
+
+| Tipo | Qtd | Custo (€) |
+|------|-----|-----------|
+| Fraudes não detectadas (FN) | {{ metricas.falsos_negativos }} | **€ {{ metricas.custo_fn_euros }}** |
+| Bloqueios indevidos (FP) | {{ metricas.falsos_positivos }} | € {{ metricas.custo_fp_euros }} |
+| **Total** | | **€ {{ metricas.custo_total_euros }}** |
+
+---
+
+## Importância Global das Features (Top 10)
+
+| Ranking | Feature | Importância média (|SHAP|) |
+|---------|---------|--------------------------|
+{% for item in importancia[:10] %}| {{ loop.index }} | `{{ item.feature }}` | {{ item.importancia_media }} |
+{% endfor %}
+
+---
+
+## Exemplos de Fraudes Detectadas
+
+{% for tx in exemplos_fraude %}
+### Transação #{{ tx.indice }}
+
+Top 5 features que mais contribuíram para o alerta:
+
+| Feature | SHAP Value |
+|---------|-----------|
+{% for f in tx.top_features %}| `{{ f.feature }}` | {{ f.shap_value }} |
+{% endfor %}
+{% endfor %}
+
+---
+
+*Gerado por fraud-detector v{{ versao }}*
