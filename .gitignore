@@ -1,0 +1,18 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+secrets/
+
+# dataset — muito grande para o Git (~144 MB)
+data/raw/
+
+# modelo serializado — reproduzível com `detect score <csv>`
+models/
+
+# relatórios gerados — reproduzíveis com `detect score <csv>`
+reports/
